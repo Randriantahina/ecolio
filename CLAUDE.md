@@ -15,8 +15,7 @@ One Laravel 13 application at the repository root (decisions `0003`, `0004`): PH
 - `app/`, `routes/`, `database/`, `tests/`: the application shell (panel provider, API routes, demo seeder, panel/CORS/seeder tests). `routes/web.php` only redirects to the panel, `routes/api.php` keeps the JSON API (`/api/v1`) for the offline queue and future mobile.
 - `app-modules/<context>/`: one Composer module per bounded context (InterNACHI/Modular, decision `0005`): `src/Domain`, `src/Application`, `src/Infrastructure`, `src/Http`, `src/Filament`, its plugin `src/<Name>Plugin.php`, `database/`, `tests/`. The panel is `app/Providers/Filament/EcolePanelProvider.php` (`/ecole/{slug}`); `app/` holds only the shell.
 - `docs/`: spec, OpenAPI, architecture decisions
-- `.claude/rules/process/`: portable workflow rules (session protocol, TDD, memory journal, comments, commits, branches, CI). `.claude/rules/stack/`: Laravel DDD and Filament rules. **Read them before writing code.**
-- `.claude/memory/`: **project memory** (status, roadmap, per-phase checklists, changelog, decisions). **Read `status.md` and `roadmap.md` at the start of every session and update them in every commit**; a SessionStart hook injects them and a PreToolUse hook blocks commits without a memory change.
+- `AGENTS.md` and `.cairn/`: agent rules, project memory (`.cairn/PROJECT.md`, `.cairn/MEMORY.md`) and skills, managed by cairn. `AGENTS.md` is imported at the end of this file.
 
 `composer.lock` is committed. Composer needs a GitHub token for Filament downloads: the user runs `composer` with `COMPOSER_AUTH` themselves.
 
@@ -45,7 +44,7 @@ php artisan modules:list
 - `Http/`: thin Controllers for the JSON API, FormRequests (→ DTO), API Resources, Policies. `Filament/<Context>/`: panel plugins, as thin as controllers (call a Service, never business logic).
 Bounded contexts: Platform, Identity, Scolarite, Eleves, Finance, Absences, Notes, Imports, Communications.
 
-**UI: one Filament panel, one plugin per module** (structure imposed by the Filament modular guide: https://filamentphp.com/docs/5.x/advanced/modular-architecture, rules in `.claude/rules/stack/filament-modular-ddd.md`). The panel `ecole` is tenant-aware (`->tenant(Ecole::class)`); `BindEcoleContext` copies the tenant into `TenantContext` so the global scope still applies. Resources, pages and widgets of a module live in `src/Filament/` and are discovered by that module's plugin, attached to the panel by the module's own service provider; mutations go through Application Services, domain exceptions become Filament notifications. Login is a custom page over `AuthService` (lockout RG-A3). Staff only: parents get their own portal later.
+**UI: one Filament panel, one plugin per module** (structure imposed by the Filament modular guide: https://filamentphp.com/docs/5.x/advanced/modular-architecture). The panel `ecole` is tenant-aware (`->tenant(Ecole::class)`); `BindEcoleContext` copies the tenant into `TenantContext` so the global scope still applies. Resources, pages and widgets of a module live in `src/Filament/` and are discovered by that module's plugin, attached to the panel by the module's own service provider; mutations go through Application Services, domain exceptions become Filament notifications. Login is a custom page over `AuthService` (lockout RG-A3). Staff only: parents get their own portal later.
 
 **Invariants that span files (spec M4, M5, section 8).**
 - Receipt numbers are gapless per school and year, allocated from `compteurs` under `SELECT ... FOR UPDATE` inside the payment transaction. Receipts are never edited or deleted, only voided.
@@ -57,14 +56,14 @@ Bounded contexts: Platform, Identity, Scolarite, Eleves, Finance, Absences, Note
 ## Conventions
 
 - **TDD is mandatory**: failing test first, then code, then refactor. Every class has a Pest (Feature or Unit) test; every composable and component with logic has a Vitest test.
-- **Comments explain why, never how** (business rule, constraint, trade-off). See `.claude/rules/process/03-comments.md`.
-- **Commits**: English Conventional Commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`, `style`), one logical change each, committed after every green change. See `.claude/rules/process/04-commits.md`.
-- **Branching**: all work (feat, fix, everything) is committed on `dev`, **checked out in the worktree `~/chezmoi/dev/sideProjects/worktree/ecolio`** (the folder `.../ecolio` stays on `main` for the client demo); no per-feature branches. `main` only receives `dev` via PR after green CI. See `.claude/rules/process/05-branches-and-push.md`.
-- **CI** (`.github/workflows/ci.yml`): one `php` job, Pint then Pest. Run the same gates locally before committing. See `.claude/rules/process/06-ci.md`.
-- **Test gate before push**: after each feature or fix, all tests and gates must be green; then commit and `git push origin dev` without asking. Never push a red state. Pushing `main` or other branches needs user approval.
+- **Comments explain why, never how** (business rule, constraint, trade-off).
+- **Commits**: English Conventional Commits (`feat`, `fix`, `refactor`, `test`, `docs`, `chore`, `build`, `ci`, `perf`, `style`), one logical change each, following `.cairn/skills/commit.md` (user approval before any commit or push).
+- **Branching**: all work (feat, fix, everything) is committed on `dev`, **checked out in the worktree `~/chezmoi/dev/sideProjects/worktree/ecolio`** (the folder `.../ecolio` stays on `main` for the client demo); no per-feature branches. `main` only receives `dev` via PR after green CI.
+- **CI** (`.github/workflows/ci.yml`): one `php` job, Pint then Pest. Run the same gates locally before committing.
+- **Test gate before push**: after each feature or fix, all tests and gates must be green; then commit and push to `dev` once the user approves (`.cairn/skills/commit.md`). Never push a red state. Pushing `main` or other branches needs user approval.
 - Remote `origin` is `git@github.com:Randriantahina/ecolio.git`.
 
-**Precedence:** the project rules above and in `.claude/rules/` win over the generated Laravel Boost block below when they conflict (comments explain why, pages live in `resources/js/pages`, deployment target not chosen yet). Boost stays authoritative for Laravel and Inertia API usage (`search-docs`).
+**Precedence:** the project rules above and in `AGENTS.md` win over the generated Laravel Boost block below when they conflict (comments explain why, pages live in `resources/js/pages`, deployment target not chosen yet). Boost stays authoritative for Laravel and Inertia API usage (`search-docs`).
 
 ===
 
