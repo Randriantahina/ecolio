@@ -50,11 +50,8 @@ beforeEach(function () {
 
     $this->importer = fn (array $lignes) => app(ImportService::class)->appliquerMapping(
         $this->admin,
-        app(ImportService::class)->ouvrir($this->admin, EntiteImport::Eleves, (function () use ($lignes) {
-            $f = classeurTemporaire($lignes);
-
-            return $f->getRealPath();
-        })(), 'eleves.xlsx', ModeImport::Creation),
+        // A fake upload's tmpfile() vanishes once the object is released, so the service gets a real file on disk.
+        app(ImportService::class)->ouvrir($this->admin, EntiteImport::Eleves, cheminClasseur($lignes), 'eleves.xlsx', ModeImport::Creation),
         null, 1, ['Nom' => 'nom', 'Matricule' => 'matricule', 'Classe' => 'classe'],
     );
 });
@@ -64,7 +61,8 @@ it('walks the wizard from the file to the control screen without writing any pup
         ->fillForm(['mode' => 'creation', 'fichier' => classeurTemporaire([['Matricule', 'Nom', 'Prénoms', 'Classe'], ['M-1', 'Rakoto', 'Jean', '6e A']])])
         ->goToNextWizardStep()->assertHasNoFormErrors()
         ->fillForm(['feuille' => 'Worksheet', 'ligne_entete' => 1])
-        ->goToNextWizardStep()->assertHasNoFormErrors();
+        // The step index lives in Alpine between requests: name the target step so step 2 is the one validated.
+        ->goToWizardStep(3)->assertHasNoFormErrors();
 
     expect($page->get('data.mapping'))->toMatchArray(['c0' => 'matricule', 'c1' => 'nom', 'c2' => 'prenoms', 'c3' => 'classe']);
 
@@ -77,7 +75,7 @@ it('walks the wizard from the file to the control screen without writing any pup
 it('asks for at least the name column', function () {
     Livewire::test(ImporterEleves::class)
         ->fillForm(['mode' => 'creation', 'fichier' => classeurTemporaire([['Matricule', 'Classe'], ['M-1', '6e A']])])
-        ->goToNextWizardStep()->fillForm(['feuille' => 'Worksheet', 'ligne_entete' => 1])->goToNextWizardStep()
+        ->goToNextWizardStep()->fillForm(['feuille' => 'Worksheet', 'ligne_entete' => 1])->goToWizardStep(3)
         ->call('controler')->assertHasErrors(['data.mapping']);
 });
 

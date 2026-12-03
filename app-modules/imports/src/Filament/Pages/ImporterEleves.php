@@ -115,7 +115,8 @@ final class ImporterEleves extends Page
             return;
         }
 
-        $fichier = Arr::first(Arr::wrap($this->form->getState()['fichier'] ?? null));
+        // getState() would validate the later steps too (feuille is still empty): step 1 is already validated here.
+        $fichier = Arr::first(Arr::wrap($this->form->getRawState()['fichier'] ?? null));
 
         try {
             $import = app(ImportService::class)->ouvrir(
