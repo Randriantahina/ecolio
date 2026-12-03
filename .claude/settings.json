@@ -82,5 +82,17 @@
       "Bash(wget:*)",
       "Bash(sudo:*)"
     ]
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v cairn >/dev/null 2>&1; then cairn hook stop 2>/dev/null || true; fi"
+          }
+        ]
+      }
+    ]
   }
 }
