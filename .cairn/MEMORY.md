@@ -6,7 +6,7 @@
 Last updated: 2026-12-03
 
 ## Current Focus
-- Branch `chore/cairn` holds the cairn setup and the `ImportFilamentTest` fix: bring it onto `dev`.
+- Main folder `ecolio/` is checked out on `dev` (no worktree); `dev` pushed with the cairn setup and the `ImportFilamentTest` fix. Switch back to `main` only when the user asks (client demo).
 
 ## State
 - Phase 0 done. Phase 1 (registry, tuition, receipts, absences) built on Filament; open items: grouped sibling payments, real PostgreSQL two-process check of `compteurs` concurrency, browser walk-through of the demo.
@@ -21,10 +21,9 @@ Last updated: 2026-12-03
 - Spec `[À confirmer]` items (real Excel file, fees, bulletin format) still unavailable: build on hypotheses, keep rules parametrable.
 
 ## Next Steps
-1. Bring `chore/cairn` onto `dev` (recreate the `dev` worktree first).
-2. Close phase 1 leftovers (grouped payments, PostgreSQL concurrency check).
-3. Real SMS adapter + mobile sync API for teachers' absences.
-4. Phase 3: tutors, siblings, re-enrolment, promotion, discounts. Then phases 4, 5, 6, super_admin back-office.
+1. Close phase 1 leftovers (grouped payments, PostgreSQL concurrency check).
+2. Real SMS adapter + mobile sync API for teachers' absences.
+3. Phase 3: tutors, siblings, re-enrolment, promotion, discounts. Then phases 4, 5, 6, super_admin back-office.
 
 ## Pitfalls & Gotchas
 - Without `.env` there is no `APP_KEY` and ~110 tests fail; run the suite with a throwaway key: `APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')" ./vendor/bin/pest`. In the sandbox also set `TMPDIR` to the session scratchpad.
